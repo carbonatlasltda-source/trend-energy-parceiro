@@ -455,7 +455,7 @@ footer .meta{align-items:center}
       </ul>
     </div>
 
-    <form id="lead-form" class="rv" style="--d:.1s" novalidate action="/parceiros/obrigado" method="post">
+    <form id="lead-form" class="rv" style="--d:.1s" novalidate action="#" method="post">
       <div class="field" data-f="nome">
         <label for="nome">Nome completo</label>
         <input id="nome" name="nome" type="text" autocomplete="name" required aria-describedby="nome-e">
@@ -511,8 +511,8 @@ footer .meta{align-items:center}
       <p class="form-foot">Não pedimos CPF, CNPJ nem dados bancários agora.</p>
       <div class="done" id="done" role="status" aria-live="polite">
         <i><svg><use href="#i-check"/></svg></i>
-        <h3>Cadastro de teste validado.</h3>
-        <p>Na página publicada, este envio vai para o CRM e leva a pessoa à página de obrigado (<b>/parceiros/obrigado</b>).</p>
+        <h3>Cadastro recebido!</h3>
+        <p>Obrigado. Nossa equipe vai falar com você pelo WhatsApp em breve.</p>
       </div>
     </form>
   </div>
@@ -543,7 +543,8 @@ footer .meta{align-items:center}
   const CONFIG = {
     whatsappNumber: "",                       // ex.: "5571999999999" — vazio abre o WhatsApp para escolher o contato
     whatsappText: "Olá! Vi a página de parceiros da Trend e quero saber mais.",
-    thankYouUrl: "/parceiros/obrigado",       // página de obrigado (noindex), onde dispara o Lead
+    thankYouUrl: "",                          // opcional: URL de uma página de obrigado; vazio mostra a confirmação na própria página
+    sheetsEndpoint: "https://script.google.com/macros/s/AKfycbz5VAif8XeyWFKWQEKWYUr5fgfPkRRnSiMouhz1l-MxCmYOeyXUW0lt-9YzeEs5aFE/exec", // Apps Script que grava na planilha "Leads - Parceiros Trend Energy"
     crmEndpoint: "",                          // URL de integração com o RD Station CRM (funil "Parceiros")
     bonusEnd: "2027-02-12T23:59:59-03:00",    // PROVISÓRIO: 60 dias a partir de 14/12/2026 — confirmar com a Trend
     states: ["Bahia", "Amazonas", "Sergipe", "Tocantins"] // PROVISÓRIO: a Trend envia a lista dos 16 estados
@@ -686,13 +687,16 @@ footer .meta{align-items:center}
     delete data.site_empresa;
     push("form_valid", { perfil: data.perfil, estado: data.estado });
     const btn = $("#submit"); btn.disabled = true;
-    if (CONFIG.crmEndpoint) {
-      try {
+    try {
+      if (CONFIG.sheetsEndpoint) {
+        await fetch(CONFIG.sheetsEndpoint, { method: "POST", mode: "no-cors", body: new URLSearchParams(data) });
+      }
+      if (CONFIG.crmEndpoint) {
         await fetch(CONFIG.crmEndpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
-        location.href = CONFIG.thankYouUrl; return;   // o Lead dispara na página de obrigado
-      } catch (err) { btn.disabled = false; $(".form-foot").textContent = "Não foi possível enviar agora. Tente de novo ou fale com a gente pelo WhatsApp."; return; }
-    }
-    // Pré-visualização: sem endpoint configurado, só mostra que a validação passou.
+      }
+    } catch (err) { btn.disabled = false; $(".form-foot").textContent = "Não foi possível enviar agora. Tente de novo ou fale com a gente pelo WhatsApp."; return; }
+    push("lead_enviado", { perfil: data.perfil, estado: data.estado });
+    if (CONFIG.thankYouUrl) { location.href = CONFIG.thankYouUrl; return; }
     $$(".field, .f2, form > .btn, .form-foot", form).forEach(el => el.style.display = "none");
     $("#done").classList.add("on");
   });
