@@ -25,6 +25,23 @@
   scroll_exemplos_ganhos, form_submit_attempt, form_valid.
 ====================================================================== -->
 <script>window.dataLayer = window.dataLayer || [];</script>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1703571821130545');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1703571821130545&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
 
 <style>
 /*
@@ -695,6 +712,7 @@ footer .meta{align-items:center}
       }
     } catch (err) { btn.disabled = false; $(".form-foot").textContent = "Não foi possível enviar agora. Tente de novo ou fale com a gente pelo WhatsApp."; return; }
     push("lead_enviado", { perfil: data.perfil, estado: data.estado });
+    if (window.fbq) fbq("track", "Lead", { content_name: "Cadastro parceiro", content_category: data.perfil, estado: data.estado });
     if (CONFIG.thankYouUrl) { location.href = CONFIG.thankYouUrl; return; }
     $$(".field, .f2, form > .btn, .form-foot", form).forEach(el => el.style.display = "none");
     $("#done").classList.add("on");
